@@ -23,6 +23,29 @@ reviews = [
 ]
 labels = [1] * 8 + [0] * 8   # 1 = positive, 0 = negative
 
+reviews += [
+    "i love this toy, amazing quality and so much fun",
+    "my kids adore it, best gift ever",
+    "great toy, very soft and well made",
+    "wonderful car, fast and strong, very happy",
+    "lovely doll, my daughter plays with it every day",
+    "super fun lego set, easy to build and great value",
+    "cute and cuddly, perfect for my baby",
+    "excellent toy, I would buy it again",
+    "so happy with this purchase, it is brilliant",
+    "good quality, kids really enjoyed it",
+    "this toy is terrible, it broke in two days",
+    "i hate it, cheap plastic and bad paint",
+    "the toy was not great at all",
+    "very disappointed, it stopped working quickly",
+    "bad quality, not worth the money",
+    "my child cried because it fell apart",
+    "poor toy, the parts are flimsy and ugly",
+    "horrible, do not waste your money",
+    "the doll arrived damaged and looks cheap",
+    "boring and broken, I want a refund",
+]
+labels += [1] * 10 + [0] * 10
 
 def clean_text(text):
     text = text.lower()                       # make lowercase
