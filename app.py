@@ -5,101 +5,104 @@ from PIL import Image
 from sentiment import predict_sentiment
 from image_model import preprocess
 
-st.set_page_config(page_title="Smart Toy Analyzer", page_icon="🧸", layout="centered")
+st.set_page_config(page_title="Smart Toy Analyzer", page_icon="🧸", layout="wide")
 
-st.markdown(
-    """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+STYLE = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap');
+html, body, [class*="css"], .stApp { font-family: 'Jost', sans-serif !important; }
+.stApp { background: #FFFFFF; }
+#MainMenu, footer { visibility: hidden; }
+.block-container { max-width: 1100px; padding-top: 1.5rem; }
 
-    html, body, [class*="css"], .stApp {
-        font-family: 'Inter', sans-serif !important;
-    }
-    .stApp { background: #F7F8FA; }
-    #MainMenu, footer { visibility: hidden; }
+.topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; padding: 6px 4px 18px 4px;
+}
+.brand { font-size: 1.5rem; font-weight: 700; color: #1E1E1E; letter-spacing: 0.5px; }
+.brand span { color: #E8503A; }
+.topbar .tag { font-size: 0.85rem; color: #6B7280; letter-spacing: 1px; text-transform: uppercase; }
 
-    .hero {
-        background: white;
-        border: 1px solid #E5E7EB;
-        border-left: 6px solid #4338CA;
-        border-radius: 12px;
-        padding: 28px 30px;
-        margin-bottom: 26px;
-    }
-    .hero .label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 1.5px;
-        color: #4338CA;
-        margin-bottom: 6px;
-    }
-    .hero h1 {
-        margin: 0;
-        font-size: 2rem;
-        font-weight: 700;
-        color: #111827;
-        letter-spacing: -0.5px;
-    }
-    .hero p { margin: 8px 0 0 0; font-size: 1rem; color: #6B7280; }
-    .card {
-        background: white;
-        border: 1px solid #E5E7EB;
-        border-radius: 12px;
-        padding: 18px 24px;
-        margin-top: 16px;
-        box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
-    }
-    .card h4 { margin: 0 0 8px 0; font-size: 0.95rem; font-weight: 600; color: #111827; }
-    .card ul { margin: 0; padding-left: 20px; color: #374151; }
-    [data-testid="stMetric"] {
-        background: white;
-        border: 1px solid #E5E7EB;
-        border-radius: 12px;
-        padding: 14px 18px;
-    }
-    .stButton > button, .stDownloadButton > button {
-        background: #4338CA;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 26px;
-        font-weight: 600;
-    }
-    .stButton > button:hover, .stDownloadButton > button:hover {
-        background: #3730A3;
-        color: white;
-    }
-    button[data-baseweb="tab"] { font-weight: 600; }
-    [data-testid="stFileUploader"] section {
-        border-radius: 12px;
-        border: 1.5px dashed #9CA3AF;
-        background: white;
-    }
-    textarea { border-radius: 8px !important; }
-    .footer-note {
-        margin-top: 40px;
-        padding-top: 14px;
-        border-top: 1px solid #E5E7EB;
-        font-size: 0.8rem;
-        color: #9CA3AF;
-        text-align: center;
-    }
-    </style>
-    <div class="hero">
-        <div class="label">AI TOY ANALYSIS PLATFORM</div>
-        <h1>Smart Toy Analyzer</h1>
-        <p>Toy recognition from photos and customer review sentiment analysis.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+.hero {
+    background: #F7D9DE; border-radius: 14px; padding: 44px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 24px;
+}
+.hero-art { font-size: 7rem; line-height: 1; }
+.hero-text { max-width: 520px; }
+.eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #6B7280; }
+.hero h1 { margin: 10px 0 12px 0; font-size: 3rem; font-weight: 700; line-height: 1.1; color: #1E1E1E; }
+.hero p { margin: 0 0 18px 0; font-size: 1.05rem; color: #4B5563; }
+.pill {
+    display: inline-block; border: 1.5px solid #1E1E1E; border-radius: 4px;
+    padding: 8px 22px; font-size: 0.8rem; font-weight: 600; letter-spacing: 2px;
+}
+
+.promos { display: flex; gap: 20px; margin: 24px 0 8px 0; flex-wrap: wrap; }
+.promo { flex: 1; min-width: 260px; border-radius: 12px; padding: 30px 32px; color: white; }
+.promo .eyebrow { color: rgba(255,255,255,0.85); }
+.promo h3 { margin: 8px 0 8px 0; font-size: 1.7rem; font-weight: 600; color: white; }
+.promo p { margin: 0; font-size: 1rem; color: rgba(255,255,255,0.95); }
+.promo.pink { background: #EF7C97; }
+.promo.teal { background: #4FB0C0; }
+
+.section-title {
+    text-align: center; font-size: 1.05rem; font-weight: 600; letter-spacing: 2.5px;
+    text-transform: uppercase; margin: 36px 0 6px 0; color: #1E1E1E;
+}
+.section-title::after {
+    content: ""; display: block; width: 44px; height: 3px; background: #E8A33D; margin: 8px auto 0 auto;
+}
+.section-sub { text-align: center; color: #6B7280; font-size: 0.9rem; margin-bottom: 18px; }
+
+div[data-baseweb="tab-list"] { justify-content: center; gap: 28px; }
+button[data-baseweb="tab"] { font-weight: 600; letter-spacing: 0.5px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 8px; }
+.tile { background: #F3F4F6; border-radius: 10px; padding: 28px 10px 16px 10px; text-align: center; }
+.tile-emoji { font-size: 3.2rem; line-height: 1.1; }
+.tile-name { font-weight: 600; font-size: 0.95rem; margin-top: 10px; color: #1E1E1E; }
+.tile-tag { font-size: 0.75rem; font-weight: 600; letter-spacing: 1.5px; color: #E8A33D; margin-top: 4px; }
+
+[data-testid="stMetric"] { background: white; border: 1px solid #ECEEF1; border-radius: 10px; padding: 14px 18px; }
+.stButton > button, .stDownloadButton > button {
+    background: #1E1E1E; color: white; border: none; border-radius: 4px;
+    padding: 10px 28px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-size: 0.85rem;
+}
+.stButton > button:hover, .stDownloadButton > button:hover { background: #E8503A; color: white; }
+[data-testid="stFileUploader"] section { border-radius: 10px; border: 1.5px dashed #C7CCD4; background: #FAFAFB; }
+textarea { border-radius: 8px !important; }
+.card { background: white; border: 1px solid #ECEEF1; border-radius: 10px; padding: 16px 22px; margin-top: 14px; }
+.card h4 { margin: 0 0 6px 0; font-size: 0.95rem; font-weight: 600; }
+
+.features {
+    background: #EAF2FB; border-radius: 14px; padding: 34px 36px; margin-top: 44px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px;
+}
+.feature .f-icon { font-size: 1.8rem; }
+.feature h5 { margin: 6px 0 4px 0; font-size: 1.05rem; font-weight: 600; color: #1F3A8A; }
+.feature p { margin: 0; font-size: 0.9rem; color: #6B7280; }
+.footer-note {
+    margin-top: 28px; padding-top: 14px; border-top: 1px solid #ECEEF1;
+    font-size: 0.8rem; color: #9CA3AF; text-align: center;
+}
+</style>
+"""
+st.markdown(STYLE, unsafe_allow_html=True)
+
+HEADER = """<div class="topbar"><div class="brand">Smart <span>Toy</span> Analyzer</div><div class="tag">AI toy recognition &amp; review insights</div></div>
+<div class="hero"><div class="hero-text"><div class="eyebrow">AI Toy Analysis</div><h1>Discover Any Toy<br>in Seconds</h1><p>Upload a photo to identify the toy and find similar ones, or paste a customer review to see how people really feel.</p><div class="pill">TRY IT BELOW</div></div><div class="hero-art">🧸🎁</div></div>
+<div class="promos"><div class="promo pink"><div class="eyebrow">Toy recognition</div><h3>Identify a Toy</h3><p>Photo in, category and similar toys out.</p></div><div class="promo teal"><div class="eyebrow">Review insights</div><h3>Read the Reviews</h3><p>See if customers are happy or not, one review or many.</p></div></div>
+<div class="section-title">Try it now</div>
+<div class="section-sub">Choose a tool below</div>"""
+st.markdown(HEADER, unsafe_allow_html=True)
 
 RECOMMENDATIONS = {
-    "teddy_bear": ["Panda plush", "Bunny plush", "Soft elephant plush"],
-    "toy_car": ["Remote control car", "Toy truck", "Racing car set"],
-    "lego": ["Lego city set", "Building blocks", "Mini brick set"],
-    "doll": ["Baby doll", "Doll house", "Fashion doll"],
-    "other": ["Building blocks", "Puzzle set", "Soft plush toy", "Remote control car"],
+    "teddy_bear": [("🐼", "Panda plush"), ("🐰", "Bunny plush"), ("🐘", "Soft elephant plush")],
+    "toy_car": [("🏎️", "Remote control car"), ("🚚", "Toy truck"), ("🏁", "Racing car set")],
+    "lego": [("🏙️", "Lego city set"), ("🧱", "Building blocks"), ("🔧", "Mini brick set")],
+    "doll": [("👶", "Baby doll"), ("🏠", "Doll house"), ("👗", "Fashion doll")],
+    "other": [("🧱", "Building blocks"), ("🧩", "Puzzle set"), ("🧸", "Soft plush toy"), ("🏎️", "Remote control car")],
 }
 
 SAMPLE_REVIEWS = {
@@ -123,6 +126,15 @@ def classify(img):
 
 def pretty(name):
     return "Other" if name == "other" else name.replace("_", " ").title()
+
+
+def tiles(items):
+    html = "".join(
+        f'<div class="tile"><div class="tile-emoji">{e}</div>'
+        f'<div class="tile-name">{n}</div><div class="tile-tag">SIMILAR PICK</div></div>'
+        for e, n in items
+    )
+    return f'<div class="tiles">{html}</div>'
 
 
 # ---------- Sidebar ----------
@@ -168,17 +180,14 @@ with tab1:
         else:
             rec_key = category
 
-        st.subheader("How sure is the model about each category?")
+        st.markdown('<div class="section-title">Similar toys you may like</div>', unsafe_allow_html=True)
+        st.markdown(tiles(RECOMMENDATIONS[rec_key]), unsafe_allow_html=True)
+
+        st.markdown('<div class="section-title">Model confidence by category</div>', unsafe_allow_html=True)
         chart = pd.DataFrame(
             {"Category": [pretty(k) for k in scores], "Probability": [float(v) for v in scores.values()]}
         ).set_index("Category")
         st.bar_chart(chart)
-
-        items = "".join(f"<li>{toy}</li>" for toy in RECOMMENDATIONS[rec_key])
-        st.markdown(
-            f'<div class="card"><h4>Similar toys you may like</h4><ul>{items}</ul></div>',
-            unsafe_allow_html=True,
-        )
 
 # ---------- Tab 2: sentiment ----------
 with tab2:
@@ -257,6 +266,14 @@ with tab3:
         "- It only knows five groups, and high confidence does not always mean a correct answer.\n"
         "- The sentiment model learned from a small set of short example reviews."
     )
+
+FEATURES = """<div class="features">
+<div class="feature"><div class="f-icon">⚡</div><h5>Instant Results</h5><p>Get a prediction as soon as you upload a photo.</p></div>
+<div class="feature"><div class="f-icon">🗂️</div><h5>Five Categories</h5><p>Teddy bear, toy car, Lego, doll and other.</p></div>
+<div class="feature"><div class="f-icon">💬</div><h5>Review Insights</h5><p>Positive or negative, for one review or many.</p></div>
+<div class="feature"><div class="f-icon">🧸</div><h5>Similar Toys</h5><p>Suggestions based on what the model sees.</p></div>
+</div>"""
+st.markdown(FEATURES, unsafe_allow_html=True)
 
 st.markdown(
     '<div class="footer-note">Image model: MLP neural network (scikit-learn) &nbsp;|&nbsp; '
