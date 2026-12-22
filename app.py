@@ -90,7 +90,7 @@ textarea { border-radius: 8px !important; }
 """
 st.markdown(STYLE, unsafe_allow_html=True)
 
-HEADER = """<div class="topbar"><div class="brand">Smart <span>Toy</span> Analyzer</div><div class="tag">AI toy recognition &amp; review insights</div></div>
+HEADER = """<div class="topbar"><div class="brand">Smart <span>Toy</span> Analyzer</div><div class="tag">Smart picks for happy playtime</div><div class="tag">Smart picks for happy playtime</div><div class="tag">Smart picks for happy playtime</div></div>
 <div class="hero"><div class="hero-text"><div class="eyebrow">AI Toy Analysis</div><h1>Discover Any Toy<br>in Seconds</h1><p>Upload a photo to identify the toy and find similar ones, or paste a customer review to see how people really feel.</p><div class="pill">TRY IT BELOW</div></div><div class="hero-art">🧸🎁</div></div>
 <div class="promos"><div class="promo pink"><div class="eyebrow">Toy recognition</div><h3>Identify a Toy</h3><p>Photo in, category and similar toys out.</p></div><div class="promo teal"><div class="eyebrow">Review insights</div><h3>Read the Reviews</h3><p>See if customers are happy or not, one review or many.</p></div></div>
 <div class="section-title">Try it now</div>
