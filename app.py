@@ -3,9 +3,11 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 from sentiment import predict_sentiment
-from image_model import preprocess
+from image_model import preprocess, CATEGORIES
 
 st.set_page_config(page_title="Smart Toy Analyzer", page_icon="🧸", layout="wide")
+
+N_CATEGORIES = len(CATEGORIES)
 
 STYLE = """
 <style>
@@ -90,7 +92,7 @@ textarea { border-radius: 8px !important; }
 """
 st.markdown(STYLE, unsafe_allow_html=True)
 
-HEADER = """<div class="topbar"><div class="brand">Smart <span>Toy</span> Analyzer</div><div class="tag">Smart picks for happy playtime</div><div class="tag">Smart picks for happy playtime</div><div class="tag">Smart picks for happy playtime</div></div>
+HEADER = """<div class="topbar"><div class="brand">Smart <span>Toy</span> Analyzer</div><div class="tag">Smart picks for happy playtime</div></div>
 <div class="hero"><div class="hero-text"><div class="eyebrow">AI Toy Analysis</div><h1>Discover Any Toy<br>in Seconds</h1><p>Upload a photo to identify the toy and find similar ones, or paste a customer review to see how people really feel.</p><div class="pill">TRY IT BELOW</div></div><div class="hero-art">🧸🎁</div></div>
 <div class="promos"><div class="promo pink"><div class="eyebrow">Toy recognition</div><h3>Identify a Toy</h3><p>Photo in, category and similar toys out.</p></div><div class="promo teal"><div class="eyebrow">Review insights</div><h3>Read the Reviews</h3><p>See if customers are happy or not, one review or many.</p></div></div>
 <div class="section-title">Try it now</div>
@@ -102,6 +104,16 @@ RECOMMENDATIONS = {
     "toy_car": [("🏎️", "Remote control car"), ("🚚", "Toy truck"), ("🏁", "Racing car set")],
     "lego": [("🏙️", "Lego city set"), ("🧱", "Building blocks"), ("🔧", "Mini brick set")],
     "doll": [("👶", "Baby doll"), ("🏠", "Doll house"), ("👗", "Fashion doll")],
+    "puzzle": [("🧩", "Jigsaw puzzle"), ("🎲", "Rubik's cube"), ("🧠", "Brain teaser set")],
+    "ball": [("⚽", "Football"), ("🏀", "Basketball"), ("🎾", "Bouncy ball set")],
+    "robot": [("🤖", "Transforming robot"), ("🔋", "Remote control robot"), ("🛠️", "Build-a-robot kit")],
+    "train": [("🚂", "Toy train set"), ("🛤️", "Train track set"), ("🚃", "Wooden train")],
+    "dinosaur": [("🦖", "T-Rex figure"), ("🦕", "Dinosaur playset"), ("🥚", "Dino egg kit")],
+    "action_figure": [("🦸", "Superhero figure"), ("🥷", "Ninja figure"), ("🛡️", "Knight set")],
+    "kitchen_set": [("🍳", "Toy kitchen set"), ("🥕", "Play food set"), ("☕", "Tea party set")],
+    "board_game": [("🎲", "Ludo"), ("🃏", "Card game"), ("♟️", "Family board game")],
+    "musical_toy": [("🥁", "Toy drum"), ("🎹", "Toy piano"), ("🎸", "Toy guitar")],
+    "airplane": [("✈️", "Toy airplane"), ("🚁", "Toy helicopter"), ("🚀", "Toy rocket")],
     "other": [("🧱", "Building blocks"), ("🧩", "Puzzle set"), ("🧸", "Soft plush toy"), ("🏎️", "Remote control car")],
 }
 
@@ -143,8 +155,8 @@ with st.sidebar:
     min_conf = st.slider("Minimum confidence (%)", 0, 100, 50, 5)
     st.caption("If the model is less sure than this, it will say it is not sure.")
     st.divider()
-    st.subheader("Categories")
-    st.write("Teddy bear, Toy car, Lego, Doll, Other")
+    st.subheader(f"{N_CATEGORIES} categories")
+    st.write(", ".join(pretty(c) for c in CATEGORIES))
 
 tab1, tab2, tab3 = st.tabs(["Toy Image Classifier", "Review Sentiment", "About Project"])
 
@@ -175,7 +187,7 @@ with tab1:
             st.warning("The model is not sure about this photo. Try a clearer picture or a plain background.")
             rec_key = "other"
         elif category == "other":
-            st.info("This toy is not one of the four main categories. Showing general suggestions.")
+            st.info("This toy does not match any of the main categories. Showing general suggestions.")
             rec_key = "other"
         else:
             rec_key = category
@@ -252,8 +264,8 @@ with tab3:
     st.markdown("**How the image part works**")
     st.write(
         "The photo is resized to 32 x 32 pixels and turned into numbers between 0 and 1 "
-        "(preprocessing). A small neural network (MLP from scikit-learn) then picks one of "
-        "five groups: teddy bear, toy car, Lego, doll, or other."
+        f"(preprocessing). A small neural network (MLP from scikit-learn) then picks one of "
+        f"{N_CATEGORIES} groups: " + ", ".join(pretty(c).lower() for c in CATEGORIES) + "."
     )
     st.markdown("**How the review part works**")
     st.write(
@@ -262,14 +274,14 @@ with tab3:
     )
     st.markdown("**Limitations**")
     st.write(
-        "- The image model was trained on a small dataset of about 130 photos.\n"
-        "- It only knows five groups, and high confidence does not always mean a correct answer.\n"
+        "- The image model was trained on a small dataset of toy photos, roughly 20 per category.\n"
+        f"- It only knows {N_CATEGORIES} groups, and high confidence does not always mean a correct answer.\n"
         "- The sentiment model learned from a small set of short example reviews."
     )
 
-FEATURES = """<div class="features">
+FEATURES = f"""<div class="features">
 <div class="feature"><div class="f-icon">⚡</div><h5>Instant Results</h5><p>Get a prediction as soon as you upload a photo.</p></div>
-<div class="feature"><div class="f-icon">🗂️</div><h5>Five Categories</h5><p>Teddy bear, toy car, Lego, doll and other.</p></div>
+<div class="feature"><div class="f-icon">🗂️</div><h5>{N_CATEGORIES} Categories</h5><p>Teddy bears, cars, Lego, dolls, puzzles, robots and more.</p></div>
 <div class="feature"><div class="f-icon">💬</div><h5>Review Insights</h5><p>Positive or negative, for one review or many.</p></div>
 <div class="feature"><div class="f-icon">🧸</div><h5>Similar Toys</h5><p>Suggestions based on what the model sees.</p></div>
 </div>"""
